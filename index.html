@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardware Heroes Monthly Call - Nov 2025</title>
+    <title>Hardware Heroes Monthly Call - Nov 2025 (Large)</title>
     <style>
         /* --- GRUNDLAGEN & SCHRIFTEN --- */
         @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap');
@@ -17,6 +17,7 @@
             --g-text: #202124;
             --gemini-dark: #0b0b0b;
             --gemini-gradient: linear-gradient(90deg, #4E89FF, #9F82FF, #FF8F8F);
+            --card-radius: 32px;
         }
 
         body, html {
@@ -27,7 +28,8 @@
             font-family: 'Google Sans', sans-serif;
             background-color: var(--g-grey-bg);
             color: var(--g-text);
-            overflow: hidden; /* Verhindert Scrollen, da es eine Präsentation ist */
+            overflow: hidden; 
+            font-size: 20px; /* Basis-Schriftgröße erhöht */
         }
 
         /* --- CONTAINER & SLIDES --- */
@@ -35,6 +37,7 @@
             width: 100vw;
             height: 100vh;
             position: relative;
+            perspective: 1000px;
         }
 
         .slide {
@@ -49,410 +52,402 @@
             align-items: center;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.6s ease-in-out;
-            padding: 40px;
+            padding: 60px; /* Mehr Padding */
             box-sizing: border-box;
+            transform: translateX(100px); /* Startposition für Animation */
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            overflow-y: auto; /* Falls Inhalte durch die Größe scrollen müssen */
         }
 
         .slide.active {
             opacity: 1;
             pointer-events: all;
+            transform: translateX(0);
             z-index: 10;
         }
 
-        /* --- BACKGROUND SHAPES (Abstract Google Style) --- */
+        .slide.leaving {
+            transform: translateX(-100px);
+            opacity: 0;
+        }
+
+        /* --- STAGGER ANIMATIONS (Inhalte fliegen rein) --- */
+        .anim-element {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.5s ease-out;
+        }
+        .slide.active .anim-element {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Delays für nacheinander reinfliegen */
+        .slide.active .anim-element:nth-child(1) { transition-delay: 0.1s; }
+        .slide.active .anim-element:nth-child(2) { transition-delay: 0.2s; }
+        .slide.active .anim-element:nth-child(3) { transition-delay: 0.3s; }
+        .slide.active .anim-element:nth-child(4) { transition-delay: 0.4s; }
+
+        /* --- BACKGROUND SHAPES --- */
         .shape {
             position: absolute;
             z-index: -1;
             border-radius: 50%;
-            filter: blur(60px);
-            opacity: 0.6;
+            filter: blur(80px);
+            opacity: 0.5;
+            transition: all 2s ease;
         }
-        .shape-blue { background: var(--g-blue); width: 400px; height: 400px; top: -100px; left: -100px; }
-        .shape-red { background: var(--g-red); width: 300px; height: 300px; bottom: -50px; right: -50px; }
-        .shape-yellow { background: var(--g-yellow); width: 200px; height: 200px; bottom: 10%; left: 10%; }
-        .shape-green { background: var(--g-green); width: 250px; height: 250px; top: 20%; right: 10%; }
+        .shape-blue { background: var(--g-blue); width: 600px; height: 600px; top: -200px; left: -200px; }
+        .shape-red { background: var(--g-red); width: 500px; height: 500px; bottom: -100px; right: -100px; }
+        .shape-yellow { background: var(--g-yellow); width: 300px; height: 300px; bottom: 10%; left: 10%; }
 
-        /* --- TYPOGRAFIE & KARTEN --- */
-        h1 { font-size: 3.5rem; margin-bottom: 10px; line-height: 1.1; }
-        h2 { font-size: 2rem; margin-bottom: 20px; color: #5f6368; }
-        h3 { font-size: 1.5rem; margin-bottom: 15px; }
-        p { font-size: 1.1rem; line-height: 1.6; color: #444; }
+        /* --- TYPOGRAFIE --- */
+        h1 { font-size: 5rem; margin-bottom: 20px; line-height: 1.1; letter-spacing: -1px; }
+        h2 { font-size: 2.5rem; margin-bottom: 30px; color: #5f6368; font-weight: 400; }
+        h3 { font-size: 2rem; margin-bottom: 10px; margin-top: 0; }
+        p { font-size: 1.3rem; line-height: 1.6; color: #444; margin: 0 0 15px 0; }
 
-        .card {
+        /* --- CARDS & INTERACTIVITY --- */
+        .card-container {
+            display: flex;
+            gap: 30px;
+            width: 90%;
+            max-width: 1600px; /* Breiter */
+            justify-content: center;
+        }
+
+        .interactive-card {
             background: white;
-            border-radius: 24px;
+            border-radius: var(--card-radius);
             padding: 40px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            max-width: 1000px;
-            width: 100%;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            flex: 1;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* --- SLIDE SPEZIFISCHE STYLES --- */
+        .interactive-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+        }
 
-        /* Slide 1: Intro */
-        .intro-content { text-align: center; }
-        .badge {
+        .card-icon { font-size: 3rem; margin-bottom: 20px; }
+        
+        .expand-btn {
+            margin-top: auto;
+            align-self: flex-start;
+            background: rgba(66, 133, 244, 0.1);
+            color: var(--g-blue);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1rem;
+            border: none;
+            transition: all 0.3s;
+        }
+        
+        .interactive-card:hover .expand-btn {
+            background: var(--g-blue);
+            color: white;
+        }
+
+        /* Hidden Content Styles */
+        .hidden-content {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            background: #f8f9fa;
+            margin: 0 -40px -40px -40px; /* Randlos unten */
+            padding: 0 40px;
+            border-top: 1px solid transparent;
+        }
+
+        .interactive-card.open .hidden-content {
+            max-height: 400px; /* Genug Platz für Text */
+            opacity: 1;
+            padding: 30px 40px;
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .interactive-card.open .expand-btn {
             background: var(--g-text);
             color: white;
-            padding: 8px 16px;
-            border-radius: 50px;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-            display: inline-block;
+            content: "Schließen";
         }
+        .interactive-card.open .expand-btn span { display: none; }
+        .interactive-card.open .expand-btn::after { content: "Schließen"; }
 
-        /* Slide 2: Agenda */
-        .agenda-list {
-            list-style: none;
-            padding: 0;
-            width: 100%;
-        }
+        /* --- SLIDE 2: AGENDA (Big Buttons) --- */
         .agenda-item {
-            display: flex;
-            align-items: center;
-            background: #F8F9FA;
-            margin-bottom: 15px;
-            padding: 20px;
-            border-radius: 16px;
-            font-size: 1.3rem;
+            background: white;
+            padding: 30px 40px;
+            border-radius: 24px;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
             font-weight: 500;
-        }
-        .dot { width: 16px; height: 16px; border-radius: 50%; margin-right: 20px; }
-
-        /* Slide 4: Feature Drop Grid */
-        .grid-3 {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
-            width: 100%;
-        }
-        .feature-card {
-            background: #fff;
-            padding: 25px;
-            border-radius: 20px;
-            border: 1px solid #e0e0e0;
-        }
-        .feature-tag {
-            font-size: 0.8rem;
-            font-weight: bold;
-            color: var(--g-blue);
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        /* Slide 5: Gemini (Dark Theme) */
-        .gemini-slide {
-            background-color: var(--gemini-dark);
-            color: white;
-        }
-        .gemini-slide h1 {
-            background: var(--gemini-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .gemini-slide p { color: #ccc; }
-        .gemini-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-top: 40px;
-            width: 80%;
-        }
-        .gemini-box {
-            background: rgba(255,255,255,0.1);
-            padding: 30px;
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        /* Slide 6: Quick Share */
-        .split-view {
             display: flex;
             align-items: center;
-            justify-content: space-around;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
             width: 100%;
+            max-width: 1200px;
         }
-        .device-box {
-            text-align: center;
-            width: 30%;
-        }
-        .device-icon {
-            font-size: 80px;
-            margin-bottom: 10px;
-        }
-        .connection-arrow {
-            font-size: 40px;
-            color: var(--g-blue);
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .agenda-item:hover { transform: scale(1.02); }
+        .dot { width: 24px; height: 24px; border-radius: 50%; margin-right: 30px; flex-shrink: 0; }
 
-        /* Slide 7: Alex Story */
-        .story-container {
-            display: flex;
-            align-items: center;
-            gap: 50px;
+        /* --- GEMINI SPECIFICS --- */
+        .gemini-slide { background-color: var(--gemini-dark); color: white; }
+        .gemini-slide h2 { color: #aaa; }
+        .gemini-slide .interactive-card { background: rgba(255,255,255,0.08); color: white; border: 1px solid rgba(255,255,255,0.1); }
+        .gemini-slide p { color: #ddd; }
+        .gemini-slide .hidden-content { background: rgba(0,0,0,0.3); border-top: 1px solid rgba(255,255,255,0.1); }
+
+        /* --- ALEX STORY --- */
+        .polaroid {
+            background: white;
+            padding: 20px 20px 60px 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            transform: rotate(-3deg) scale(1.2);
+            transition: transform 0.5s;
         }
-        .profile-pic {
-            width: 300px;
-            height: 350px;
-            background-color: #ddd;
-            border-radius: 20px;
-            object-fit: cover;
-            transform: rotate(-3deg);
-            border: 10px solid white;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-            /* Platzhalterbild */
-            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="%23ccc" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>');
-            background-size: 50%;
-            background-repeat: no-repeat;
-            background-position: center;
+        .polaroid:hover { transform: rotate(0deg) scale(1.25); z-index: 5; }
+        .cta-button {
+            background: var(--g-blue); color: white; font-size: 1.5rem; padding: 20px 50px; border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(66, 133, 244, 0.4); margin-top: 40px; transition: transform 0.2s;
         }
+        .cta-button:hover { transform: scale(1.1); }
 
         /* --- NAVIGATION --- */
-        .nav-controls {
-            position: absolute;
-            bottom: 30px;
-            right: 40px;
-            display: flex;
-            gap: 15px;
-            z-index: 100;
-        }
-        .btn-nav {
-            background: white;
-            border: none;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            transition: transform 0.2s;
-        }
-        .btn-nav:hover { transform: scale(1.1); background: var(--g-blue); color: white; }
-
-        /* --- FOOTER --- */
-        .footer-logo {
-            position: absolute;
-            bottom: 30px;
-            left: 40px;
-            font-weight: bold;
-            color: #888;
-            font-size: 0.9rem;
-            z-index: 100;
-        }
-        .page-counter {
-            position: absolute;
-            top: 30px;
-            right: 40px;
-            font-weight: bold;
-            color: #ccc;
-        }
+        .nav-controls { position: absolute; bottom: 40px; right: 60px; display: flex; gap: 20px; z-index: 100; }
+        .btn-nav { width: 70px; height: 70px; border-radius: 50%; background: white; border: none; font-size: 1.5rem; cursor: pointer; box-shadow: 0 5px 20px rgba(0,0,0,0.1); transition: 0.2s; }
+        .btn-nav:hover { background: var(--g-blue); color: white; transform: scale(1.1); }
+        
+        .badge { font-size: 1.2rem; padding: 10px 20px; border-radius: 40px; background: #202124; color:white; display: inline-block; margin-bottom: 20px;}
 
     </style>
 </head>
 <body>
 
     <div class="presentation-container">
-        <!-- Footer Elements -->
-        <div class="footer-logo">Hardware Heroes | Google 2025</div>
-        <div class="page-counter" id="page-counter">1 / 8</div>
-
-        <!-- BACKGROUND SHAPES (Visible on Light Slides) -->
+        
+        <!-- Background Elements -->
         <div class="shape shape-blue"></div>
         <div class="shape shape-red"></div>
         <div class="shape shape-yellow"></div>
+        <div style="position: absolute; bottom: 40px; left: 60px; font-size: 1.2rem; color: #888; font-weight: bold;">Hardware Heroes</div>
 
         <!-- SLIDE 1: INTRO -->
-        <div class="slide active" id="slide-1">
-            <div class="intro-content">
-                <span class="badge">Monthly Call</span>
-                <h1>Herzlich Willkommen,<br>Hardware Heroes!</h1>
-                <h2>November 2025</h2>
-                <div style="margin-top:30px;">
-                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#4285F4"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
-                </div>
+        <div class="slide active" id="slide-0">
+            <div class="anim-element">
+                <span class="badge">25. November 2025</span>
+            </div>
+            <h1 class="anim-element" style="text-align:center;">Herzlich Willkommen,<br><span style="color:var(--g-blue)">Hardware Heroes!</span></h1>
+            <h2 class="anim-element">Monthly Call</h2>
+            <div class="anim-element" style="margin-top: 40px;">
+                <!-- Animated Google G Logo -->
+                <svg width="100" height="100" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                </svg>
             </div>
         </div>
 
         <!-- SLIDE 2: AGENDA -->
+        <div class="slide" id="slide-1">
+            <h1 class="anim-element">Agenda</h1>
+            <div style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <div class="agenda-item anim-element">
+                    <div class="dot" style="background:var(--g-blue)"></div>
+                    Feedback-Runde: Eure Sales-Erfahrungen
+                </div>
+                <div class="agenda-item anim-element">
+                    <div class="dot" style="background:var(--g-green)"></div>
+                    Pixel Feature Drop (Nov 25)
+                </div>
+                <div class="agenda-item anim-element">
+                    <div class="dot" style="background:var(--g-yellow)"></div>
+                    Gemini 3.0 Updates
+                </div>
+                <div class="agenda-item anim-element">
+                    <div class="dot" style="background:var(--g-red)"></div>
+                    Pixel 10 & AirDrop News
+                </div>
+                <div class="agenda-item anim-element">
+                    <div class="dot" style="background:#555"></div>
+                    Alex's Switching Story
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: PIXEL DROP -->
         <div class="slide" id="slide-2">
-            <h1>Agenda</h1>
-            <div class="card">
-                <ul class="agenda-list">
-                    <li class="agenda-item"><div class="dot" style="background:var(--g-blue)"></div>1. Feedback-Runde: Eure Sales-Erfahrungen</li>
-                    <li class="agenda-item"><div class="dot" style="background:var(--g-green)"></div>2. Pixel Drop: November Neuigkeiten</li>
-                    <li class="agenda-item"><div class="dot" style="background:var(--g-yellow)"></div>3. Gemini 3.0: Die neue Ära</li>
-                    <li class="agenda-item"><div class="dot" style="background:var(--g-red)"></div>4. Pixel 10 & AirDrop: Die Barriere fällt</li>
-                    <li class="agenda-item"><div class="dot" style="background:#999"></div>5. Switching Story: Live mit Alex</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- SLIDE 3: FEEDBACK -->
-        <div class="slide" id="slide-3">
-            <h1>Wie lief euer Monat?</h1>
-            <h2>Kein Event-Rückblick – Wir wollen Hard Facts!</h2>
-            <div class="grid-3" style="width: 80%; margin-top: 30px;">
-                <div class="feature-card" style="border-radius: 0px 20px 20px 20px; background: #e8f0fe; border:none;">
-                    <h3>Vertrieb</h3>
-                    <p>Wie war die Stimmung am POS? Lief das Pixel 9 gut?</p>
-                </div>
-                <div class="feature-card" style="border-radius: 20px 20px 20px 0px; background: #fce8e6; border:none;">
-                    <h3>Hürden</h3>
-                    <p>Wo gab es Widerstände bei den Kunden? Was fehlt?</p>
-                </div>
-                <div class="feature-card" style="border-radius: 20px 20px 0px 20px; background: #e6f4ea; border:none;">
-                    <h3>Wins</h3>
-                    <p>Was war euer bestes Verkaufsgespräch diesen Monat?</p>
-                </div>
-            </div>
-            <p style="margin-top:40px; font-weight:bold; color:var(--g-blue);">🎤 Mikrofon an: Die Bühne gehört euch!</p>
-        </div>
-
-        <!-- SLIDE 4: PIXEL DROP -->
-        <div class="slide" id="slide-4">
-            <h1>Pixel Drop: November 2025</h1>
-            <p>Dein Pixel kann dich jetzt noch besser unterstützen.</p>
-            <div class="grid-3" style="margin-top: 30px; width: 90%;">
-                
-                <!-- Card 1 -->
-                <div class="feature-card">
-                    <span class="feature-tag">Pixel 9 und neuer</span>
-                    <h3>Zusammenfassungen</h3>
-                    <p>KI-basierte Kurzfassungen für lange Benachrichtigungen. Behalte den Überblick bei langen Chats, ohne die App zu öffnen.</p>
+            <h1 class="anim-element">Pixel Feature Drop</h1>
+            <h2 class="anim-element">November 2025</h2>
+            
+            <div class="card-container anim-element">
+                <!-- CARD 1 -->
+                <div class="interactive-card" onclick="toggleCard(this)">
+                    <div class="card-icon" style="color:var(--g-blue)">💬</div>
+                    <span style="color:var(--g-blue); font-weight:bold; margin-bottom:10px;">Pixel 9+</span>
+                    <h3>Smart Summary</h3>
+                    <p>Lange Chats in Sekunden verstehen.</p>
+                    <button class="expand-btn"><span>Mehr Details</span></button>
+                    <div class="hidden-content">
+                        <p><strong>Das Problem:</strong> Du hast 50 ungelesene Nachrichten in der Familiengruppe.</p>
+                        <p><strong>Die Lösung:</strong> KI generiert eine kurze, verständliche Zusammenfassung direkt in der Benachrichtigung.</p>
+                        <p style="font-size:0.9rem; color:#666; margin-top:10px;">*Nur Englisch, weitere Sprachen folgen.</p>
+                    </div>
                 </div>
 
-                <!-- Card 2 -->
-                <div class="feature-card">
-                    <span class="feature-tag">Pixel 6 und neuer</span>
-                    <h3>Upgrade für VIPs</h3>
-                    <p>Priorisierte Benachrichtigungen für deine wichtigsten Kontakte. Plus: Neue "Krisen-Badges" im Kontakte-Widget.</p>
+                <!-- CARD 2 -->
+                <div class="interactive-card" onclick="toggleCard(this)">
+                    <div class="card-icon" style="color:var(--g-green)">🌟</div>
+                    <span style="color:var(--g-green); font-weight:bold; margin-bottom:10px;">Pixel 6+</span>
+                    <h3>VIP Upgrade</h3>
+                    <p>Priorisierte Kontakte & Krisen-Infos.</p>
+                    <button class="expand-btn"><span>Mehr Details</span></button>
+                    <div class="hidden-content">
+                        <p>Verpasse nie wieder Nachrichten von deinen Liebsten. Pixel priorisiert Benachrichtigungen von als "VIP" markierten Kontakten.</p>
+                        <hr style="border:0; border-top:1px solid #ddd; margin:10px 0;">
+                        <p><strong>Neu:</strong> Krisen-Badges im Kontakte-Widget warnen dich bei Notfällen sofort.</p>
+                    </div>
                 </div>
 
-                <!-- Card 3 -->
-                <div class="feature-card">
-                    <span class="feature-tag">Pixel 6 und neuer</span>
+                <!-- CARD 3 -->
+                <div class="interactive-card" onclick="toggleCard(this)">
+                    <div class="card-icon" style="color:var(--g-red)">🛠️</div>
+                    <span style="color:var(--g-red); font-weight:bold; margin-bottom:10px;">Alle Pixel</span>
                     <h3>Mein Pixel App</h3>
-                    <p>Alles an einem Ort: Neue Funktionen entdecken, Fehler beheben, Support erhalten und passendes Zubehör finden.</p>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- SLIDE 5: GEMINI (DARK) -->
-        <div class="slide gemini-slide" id="slide-5">
-            <div class="shape shape-blue" style="opacity:0.2"></div>
-            <div class="shape shape-red" style="top:10%; right:20%; opacity:0.2"></div>
-            
-            <h1>Gemini 3.0</h1>
-            <h2>Unser bisher intelligentestes Modell.</h2>
-            
-            <div class="gemini-grid">
-                <div class="gemini-box">
-                    <h3 style="color:#4E89FF">Alles Lernen</h3>
-                    <p>Multimodale Zusammenfassungen aus Text, Bild, Video & Code.</p>
-                </div>
-                <div class="gemini-box">
-                    <h3 style="color:#9F82FF">Alles Erschaffen</h3>
-                    <p>Agentische KI-Fähigkeiten & Vibe-Coding für Entwickler.</p>
-                </div>
-                <div class="gemini-box">
-                    <h3 style="color:#FF8F8F">Alles Planen</h3>
-                    <p>Erledigt komplexe Workflows wie Buchungen autonom.</p>
-                </div>
-                <div class="gemini-box" style="background: rgba(255,255,255,0.2);">
-                    <h3>Neu: Gemini Agent</h3>
-                    <p>Mit "Deep Research" und Live-Webbrowsing (US First).</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- SLIDE 6: PIXEL 10 & QUICK SHARE -->
-        <div class="slide" id="slide-6">
-            <span class="badge" style="background: var(--g-blue)">Breaking News</span>
-            <h1>Pixel 10 x Quick Share</h1>
-            <h2>Die letzte große Hürde ist gefallen.</h2>
-
-            <div class="card" style="margin-top: 30px;">
-                <div class="split-view">
-                    <div class="device-box">
-                        <div class="device-icon">📱</div>
-                        <h3>Pixel 10</h3>
-                        <p>Quick Share</p>
+                    <p>Support, Diagnose & Tipps.</p>
+                    <button class="expand-btn"><span>Mehr Details</span></button>
+                    <div class="hidden-content">
+                        <p>Der zentrale Hub für dein Gerät:</p>
+                        <ul style="padding-left:20px; font-size:1.1rem;">
+                            <li>Fehler selbst beheben</li>
+                            <li>Neue Features entdecken</li>
+                            <li>Passendes Zubehör finden</li>
+                        </ul>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: GEMINI 3.0 -->
+        <div class="slide gemini-slide" id="slide-3">
+            <h1 class="anim-element" style="background: var(--gemini-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Gemini 3.0</h1>
+            <h2 class="anim-element">Das intelligenteste Modell.</h2>
+
+            <div class="card-container anim-element">
+                <!-- CARD GEMINI 1 -->
+                <div class="interactive-card" onclick="toggleCard(this)">
+                    <div class="card-icon">🧠</div>
+                    <h3>Lernen & Wissen</h3>
+                    <p>Multimodale Analyse.</p>
+                    <button class="expand-btn"><span>Show Stats</span></button>
+                    <div class="hidden-content">
+                        <p style="font-size:3rem; font-weight:bold; margin:0; line-height:1;">2 Mrd.</p>
+                        <p>Menschen nutzen KI-Übersichten monatlich.</p>
+                        <p style="margin-top:20px;">Gemini 3 verarbeitet Text, Audio, Video und Code gleichzeitig für perfekte Zusammenfassungen.</p>
+                    </div>
+                </div>
+
+                <!-- CARD GEMINI 2 -->
+                <div class="interactive-card" onclick="toggleCard(this)">
+                    <div class="card-icon">⚡</div>
+                    <h3>Agenten KI</h3>
+                    <p>Handeln statt nur reden.</p>
+                    <button class="expand-btn"><span>Funktionen</span></button>
+                    <div class="hidden-content">
+                        <p><strong>Gemini Agent:</strong></p>
+                        <p>Kann komplexe Workflows ausführen (z.B. Flüge suchen UND buchen, Kalender checken UND Einladung senden).</p>
+                        <p><em>Inklusive "Deep Research" für tiefe Recherchen.</em></p>
+                    </div>
+                </div>
+                 <!-- CARD GEMINI 3 -->
+                 <div class="interactive-card" onclick="toggleCard(this)">
+                    <div class="card-icon">🎨</div>
+                    <h3>Generative UI</h3>
+                    <p>Dynamische Oberflächen.</p>
+                    <button class="expand-btn"><span>Erklären</span></button>
+                    <div class="hidden-content">
+                        <p>Gemini generiert nicht nur Text, sondern ganze interaktive Layouts in der Google Suche.</p>
+                        <p>Es passt sich deinem Bedürfnis an: Tabelle, Grafik oder interaktive Karte.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: PIXEL 10 & AIRDROP -->
+        <div class="slide" id="slide-4">
+            <div class="anim-element" style="background: #e8f0fe; padding: 10px 30px; border-radius: 50px; color: var(--g-blue); font-weight: bold; margin-bottom: 20px;">
+                🚀 GAME CHANGER
+            </div>
+            <h1 class="anim-element">Pixel 10 <span style="font-size: 0.6em; vertical-align: middle;">🤝</span> Quick Share</h1>
+            <h2 class="anim-element">Die Mauer zu Apple fällt.</h2>
+
+            <div class="card-container anim-element" style="align-items: center;">
+                <div class="interactive-card" onclick="toggleCard(this)" style="background: linear-gradient(145deg, #ffffff, #f0f0f0);">
+                    <div style="display: flex; justify-content: space-around; align-items: center; padding: 20px 0;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 6rem;">📱</div>
+                            <h3>Pixel 10</h3>
+                        </div>
+                        <div style="font-size: 4rem; color: var(--g-green); animation: pulse 2s infinite;">↔</div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 6rem;">🍎</div>
+                            <h3>iOS</h3>
+                        </div>
+                    </div>
+                    <p style="text-align: center; font-size: 1.5rem;">Quick Share unterstützt jetzt AirDrop Protokolle.*</p>
                     
-                    <div class="connection-arrow">◄───►</div>
-                    
-                    <div class="device-box">
-                        <div class="device-icon">🍎</div>
-                        <h3>iOS / Mac</h3>
-                        <p>AirDrop Support*</p>
+                    <button class="expand-btn" style="align-self: center;"><span>Wie funktioniert das?</span></button>
+                    <div class="hidden-content">
+                        <h3>Der Workflow:</h3>
+                        <ol style="font-size: 1.2rem; line-height: 1.8;">
+                            <li>Öffne eine Datei auf dem Pixel 10.</li>
+                            <li>Tippe auf "Quick Share".</li>
+                            <li>Das iPhone (eingestellt auf "Für jeden") taucht in der Liste auf.</li>
+                            <li>Senden. Fertig. Keine Apps nötig.</li>
+                        </ol>
+                        <p><em>*Basiert auf neuen Interoperabilitäts-Standards. Verfügbar mit Pixel 10 Launch.</em></p>
                     </div>
-                </div>
-                <div style="margin-top: 30px; text-align: left; padding: 20px; background: #f1f3f4; border-radius: 12px;">
-                    <p><strong>Das neue Update:</strong></p>
-                    <ul style="line-height: 1.8;">
-                        <li>Quick Share auf dem Pixel 10 erkennt jetzt AirDrop-Empfänger.</li>
-                        <li><strong>Wie?</strong> iOS-Gerät auf "Für jeden (10 Min)" stellen -> Datei vom Pixel senden.</li>
-                        <li>Das wichtigste Wechsel-Argument ("Aber ich kann keine Fotos schicken") ist Geschichte.</li>
-                    </ul>
                 </div>
             </div>
         </div>
 
-        <!-- SLIDE 7: ALEX STORY -->
-        <div class="slide" id="slide-7">
-            <div class="story-container">
-                <div class="profile-pic">
-                    <!-- CSS Placeholder for Alex Picture -->
-                    <div style="width:100%; height:100%; display:flex; justify-content:center; align-items:center; color:#888;">
-                        (Foto von Alex)
+        <!-- SLIDE 6: ALEX STORY -->
+        <div class="slide" id="slide-5">
+            <div style="display: flex; align-items: center; gap: 80px;">
+                <div class="polaroid anim-element">
+                    <!-- Platzhalter für Bild -->
+                    <div style="width: 400px; height: 500px; background: #ddd; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                        <span style="font-size: 5rem;">🧔‍♂️</span>
+                    </div>
+                    <div style="text-align: center; font-family: 'Permanent Marker', cursive; font-size: 1.5rem; margin-top: 20px; color: #333;">
+                        Alex @ Berlin Event
                     </div>
                 </div>
-                <div style="text-align: left; max-width: 500px;">
-                    <span class="badge" style="background: var(--g-yellow); color:black;">Training Lead Special</span>
-                    <h1>"Warum es früher so schwer war..."</h1>
-                    <h2>...und warum es jetzt keine Ausreden mehr gibt.</h2>
-                    <p>Alex packt aus: Eine ehrliche, persönliche Story über die Hürden beim Wechsel von Apple zu Pixel und wie die Pixel 10 Serie das Spiel verändert.</p>
-                    <br>
-                    <button style="padding: 15px 30px; background: var(--g-blue); color: white; border: none; border-radius: 30px; font-size: 1.1rem; cursor: pointer;">
-                        Bühne frei für Alex ➝
+                
+                <div class="anim-element" style="max-width: 600px;">
+                    <span style="color: var(--g-red); font-weight: bold; font-size: 1.5rem; letter-spacing: 2px;">TRAINING LEAD STORY</span>
+                    <h1 style="font-size: 4rem;">"Ich war ein<br>iPhone User..."</h1>
+                    <p style="font-size: 1.6rem;">Alex erzählt seine persönliche Geschichte: Warum der Wechsel früher schmerzhaft war und warum er heute so einfach ist wie nie zuvor.</p>
+                    
+                    <button class="cta-button" onclick="alert('Alex startet seine Präsentation!')">
+                        ▶️ Bühne frei für Alex
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- SLIDE 8: Q&A / ENDE -->
-        <div class="slide" id="slide-8">
-            <h1>Fragen?</h1>
-            <div class="grid-3" style="width: 80%; gap: 40px;">
-                <div style="text-align: center;">
-                    <div style="font-size: 50px;">📅</div>
-                    <h3>Nächster Call</h3>
-                    <p>Donnerstag, 18. Dezember 2025<br>Weihnachts-Special</p>
-                </div>
-                <div style="text-align: center;">
-                    <div style="font-size: 50px;">🏆</div>
-                    <h3>Challenge</h3>
-                    <p>Nicht vergessen: Monthly Challenge im Portal abschließen!</p>
-                </div>
-                <div style="text-align: center;">
-                    <div style="font-size: 50px;">💬</div>
-                    <h3>Feedback</h3>
-                    <p>Wir bleiben noch 5 Minuten für offene Fragen im Chat.</p>
-                </div>
-            </div>
-            <h2 style="margin-top: 60px;">Danke, dass ihr dabei wart!</h2>
-        </div>
-
-        <!-- NAVIGATION CONTROLS -->
+        <!-- NAVIGATION -->
         <div class="nav-controls">
             <button class="btn-nav" onclick="prevSlide()">❮</button>
             <button class="btn-nav" onclick="nextSlide()">❯</button>
@@ -460,48 +455,59 @@
 
     </div>
 
-    <!-- JAVASCRIPT LOGIC -->
     <script>
-        let currentSlide = 0;
+        let currentSlideIndex = 0;
         const slides = document.querySelectorAll('.slide');
-        const counter = document.getElementById('page-counter');
         const totalSlides = slides.length;
 
-        function updateSlide() {
+        function updateSlides(direction) {
             slides.forEach((slide, index) => {
-                slide.classList.remove('active');
-                if (index === currentSlide) {
+                slide.classList.remove('active', 'leaving');
+                
+                // Close all expanded cards when changing slides
+                slide.querySelectorAll('.interactive-card').forEach(card => {
+                    card.classList.remove('open');
+                });
+
+                if (index === currentSlideIndex) {
                     slide.classList.add('active');
+                } else if (direction === 'next' && index === currentSlideIndex - 1) {
+                    slide.classList.add('leaving');
                 }
             });
-            counter.innerText = `${currentSlide + 1} / ${totalSlides}`;
         }
 
         function nextSlide() {
-            if (currentSlide < totalSlides - 1) {
-                currentSlide++;
-                updateSlide();
+            if (currentSlideIndex < totalSlides - 1) {
+                currentSlideIndex++;
+                updateSlides('next');
             }
         }
 
         function prevSlide() {
-            if (currentSlide > 0) {
-                currentSlide--;
-                updateSlide();
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateSlides('prev');
             }
         }
 
-        // Keyboard Navigation
+        // Toggle Card Function
+        function toggleCard(card) {
+            // Optional: Close others
+            // const siblings = card.parentElement.children;
+            // for(let sib of siblings) { if(sib !== card) sib.classList.remove('open'); }
+            
+            card.classList.toggle('open');
+        }
+
+        // Keyboard Nav
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight' || e.key === 'Space') {
-                nextSlide();
-            } else if (e.key === 'ArrowLeft') {
-                prevSlide();
-            }
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
         });
 
-        // Initial Setup
-        updateSlide();
+        // Initialize
+        updateSlides();
     </script>
 </body>
 </html>
